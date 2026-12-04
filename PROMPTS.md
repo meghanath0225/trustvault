@@ -2,8 +2,6 @@
 
 This log tracks how AI was used while building **TrustVault**, including architectural corrections, security edge cases caught during review, and manual verifications.
 
-> **Note to self (keep updating as you customize, test, and deploy):** Append new entries below whenever you prompt an AI tool, catch an issue, or manually debug/modify code before submission.
-
 ---
 
 ## Log Entry 1 — Initial Stack & Auth Architecture
@@ -51,3 +49,9 @@ This log tracks how AI was used while building **TrustVault**, including archite
 - **Issue 4 (Stale dashboard after session logout in another tab)**:
   - *What went wrong*: When a user logged out in one tab, another open tab kept the previous React state and showed `"Authentication required"` on the dashboard instead of returning to the sign-in screen.
   - *Fix*: Added a global `401` handler in `frontend/src/api.ts` and a window `focus` session sync in `frontend/src/App.tsx` so revoked/changed sessions cleanly reset back to the Sign In screen.
+
+## Log Entry 7 — Catching Reverse-Proxy HTTPS Origin Mismatch Before Render Deployment
+- **Initial Pitfall**: `verify_same_origin()` compared `Origin` (`https://trustvault-rtd3.onrender.com`) against `request.url.scheme` (`http`) because Render terminates TLS at its reverse proxy, which would reject all `POST`/`DELETE` requests with `403` in production. Also, `alembic/env.py` needed `%` escaping for connection strings and `render.yaml` needed Python `3.11.9` pinned for prebuilt binary wheels.
+- **Fix Applied**:
+  - Updated `verify_same_origin()` in `backend/app/services/auth.py` to honor `X-Forwarded-Proto` and `X-Forwarded-Host`, added `--proxy-headers --forwarded-allow-ips='*'` to `render.yaml` and `Procfile`, and added a regression test in `backend/tests/test_auth.py`.
+  - Verified live end-to-end against `https://trustvault-rtd3.onrender.com` with PostgreSQL (`G1`–`G5` and hash-chain verification passing).
