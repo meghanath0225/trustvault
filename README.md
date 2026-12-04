@@ -4,6 +4,9 @@
 
 Every authorization check is enforced on the server, revocations take effect immediately across all direct IDs and share tokens, and every security-relevant event is recorded in a database-enforced, HMAC-SHA256 hash-chained append-only audit trail.
 
+- **Live Deployment**: https://trustvault-rtd3.onrender.com
+- **Health Check**: https://trustvault-rtd3.onrender.com/api/health
+
 ---
 
 ## Core Guarantees
