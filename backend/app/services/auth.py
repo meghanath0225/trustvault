@@ -127,9 +127,13 @@ def verify_same_origin(request: Request) -> None:
     parsed_origin = urlparse(origin)
     origin_base = f"{parsed_origin.scheme}://{parsed_origin.netloc}"
 
-    host = request.headers.get("host")
-    scheme = request.url.scheme
-    allowed = {f"{scheme}://{host}"} if host else set()
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+    allowed = set()
+    if host:
+        host = host.split(",")[0].strip()
+        allowed.add(f"{proto}://{host}")
+        allowed.add(f"{request.url.scheme}://{host}")
     for item in settings.cors_origins.split(","):
         cleaned = item.strip().rstrip("/")
         if cleaned:

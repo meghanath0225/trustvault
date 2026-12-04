@@ -82,3 +82,15 @@ def test_cross_origin_post_blocked_as_csrf_defense(make_client):
         json={"email": "victim@example.com", "full_name": "Victim", "password": "Password123!"},
     )
     assert resp.status_code == 403
+
+    # Reverse-proxied HTTPS origin matching Host/X-Forwarded-Proto must be allowed
+    proxied = client.post(
+        "/api/auth/signup",
+        headers={
+            "Host": "trustvault.onrender.com",
+            "X-Forwarded-Proto": "https",
+            "Origin": "https://trustvault.onrender.com",
+        },
+        json={"email": "proxied@example.com", "full_name": "Proxied", "password": "Password123!"},
+    )
+    assert proxied.status_code == 201
